@@ -555,6 +555,8 @@ body.loggedout{overflow:hidden}body.loggedout nav,body.loggedout header{visibili
 .lgnote{font-size:12px;color:#7d828c;text-align:center;margin-top:14px}
 
 .mbtog{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:22px 0 10px;padding:14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--tx);cursor:pointer}.mbtog b{display:block;font-size:17px}.mbtog i{display:block;font-style:normal;font-size:12.5px;color:var(--mut)}
+
+.hrole{display:inline-block;margin-left:8px;font:900 17px/1 system-ui!important;letter-spacing:.12em!important;color:transparent!important;text-shadow:none!important;background:linear-gradient(180deg,#ffd166,#ff9f1a);-webkit-background-clip:text;background-clip:text;-webkit-mask-image:repeating-linear-gradient(to bottom,#000 0 2.4px,transparent 2.4px 3.3px);mask-image:repeating-linear-gradient(to bottom,#000 0 2.4px,transparent 2.4px 3.3px);white-space:nowrap;align-self:center;padding:2px 0}.hrole.sm{display:block;margin:4px 0 0;font-size:11px!important}
 </style>
 </head>
 <body>
@@ -1010,7 +1012,7 @@ function render(){
  if(S.role==='manager')tabs.push(['review','review','Review']);
  const pc=S.posts.filter(p=>p.status==='pending').length+S.coReqs.filter(q=>q.status==='pending').length+S.apps.length+S.gallery.filter(g=>g.status==='pending').length;
  const bc=brandClub(),acc=bc?(bc.color||'#ff6a1a'):'#ff6a1a';$('#app').style.setProperty('--acc',acc);$('#modal').style.setProperty('--acc',acc);
- $('#app').innerHTML=`<header><div class="top">${bc?`<div class="cbrand lookb" data-a="lookOpen">${HLG(bc)}<div><div class="cn">${esc(bc.name)}${bc.verified?VB:''}</div><small>powered by GARAGE GROUP</small></div></div>`:'<div class="brand hb lookb" data-a="lookOpen"><span class="gdoor">GARAGE</span><b>GROUP</b></div>'}</div></header>
+ $('#app').innerHTML=`<header><div class="top">${bc?`<div class="cbrand lookb" data-a="lookOpen">${HLG(bc)}<div><div class="cn">${esc(bc.name)}${bc.verified?VB:''}</div><small>powered by GARAGE GROUP</small>${S.role==='manager'?'<span class="hrole sm">ADMIN</span>':''}</div></div>`:'<div class="brand hb lookb" data-a="lookOpen"><span class="gdoor">GARAGE</span><b>GROUP</b>'+(S.role==='manager'?'<span class="hrole">ADMIN</span>':'')+'</div>'}</div></header>
  <main>${main()}</main>${photoViewer()}
  <nav>${tabs.map(t=>`<button data-a="tab" data-id="${t[0]}" class="${(view.tab===t[0]||(t[0]==='garage'&&view.tab==='clubs'))&&!view.event?'on':''}"><span>${IC(t[1])}</span>${t[2]}${t[0]==='review'&&pc?`<i>${pc}</i>`:''}</button>`).join('')}</nav>`;
  for(const i in keep){const el=document.getElementById(i);if(el)el.value=keep[i]}
