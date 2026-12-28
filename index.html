@@ -565,6 +565,10 @@ body.mgr nav{display:none!important}body.mgr main{padding-bottom:30px}
 .mtile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;min-height:118px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:var(--tx);text-align:left;cursor:pointer}
 .mtile .mi{font-size:24px}.mtile .mn{font-size:26px;line-height:1.1;margin-top:6px}.mtile .ml{font-weight:700;font-size:14px}.mtile i{font-style:normal;font-size:12px;color:var(--mut)}
 .mtile.hot{border-color:#ffb020;background:linear-gradient(160deg,rgba(255,176,32,.18),rgba(255,176,32,.04))}.mtile.hot .mn{color:#ffb020}
+
+body.mgr.scrolled header{position:static!important;transform:none!important;opacity:1!important}
+.mhome{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;padding:12px 20px;border-radius:999px;border:1px solid rgba(255,176,32,.6);background:rgba(20,20,24,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#ffb020;font:700 15px system-ui;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+body.mgr main{padding-bottom:90px!important}
 </style>
 </head>
 <body>
@@ -1384,7 +1388,7 @@ function reviewView(){const full=reviewFull(),pick=k=>(full.split('<!--S:'+k+'--
  const T=[['posts','📝','Public posts','waiting',S.posts.filter(p=>p.status==='pending').length,1],['photos','🖼️','Gallery photos','waiting',S.gallery.filter(g=>g.status==='pending').length,1],['apps','🏁','New clubs','applications',S.apps.length,1],['vp','👑','Vice Presidents','requests',S.coReqs.filter(q=>q.status==='pending').length,1],['members','👥','Members & bans',S.banned.length+' banned',allM,0],['premium','⭐','Premium','members',(S.premiumList||[]).length+(S.premium?1:0),0],['clubs','✅','Clubs & badges',S.clubs.filter(c=>c.verified).length+' verified',S.clubs.length,0],['announce','📣','Announcements','sent',(S.announcements||[]).length,0],['analytics','📊','Analytics','members in the app',new Set(S.clubs.flatMap(c=>c.members)).size,0],['activity','⚡','Activity','last 24 hours',mgrAct().filter(x=>now()-x.t<864e5).length,0],['set','⚙️','Settings','sign out, demo','',0]];
  if(!sec){const wait=T.filter(t=>t[5]).reduce((a,t)=>a+t[4],0);return `<h1 style="margin:0 0 4px">Control panel</h1><p class="sub" style="margin-top:0">${wait?`<b style="color:#ffb020">${wait} waiting for you</b> · `:'All caught up · '}Tap a tile to manage it.</p><div class="mtiles">${T.map(t=>`<button class="mtile${t[5]&&t[4]?' hot':''}" data-a="msec" data-id="${t[0]}"><span class="mi">${t[1]}</span><b class="mn">${t[4]}</b><span class="ml">${t[2]}</span><i>${t[3]}</i></button>`).join('')}</div>`}
  const t=T.find(x=>x[0]===sec)||T[0];
- return `<button class="back" data-a="msec" data-id="">‹ Control panel</button><h1 style="margin:6px 0 8px">${t[1]} ${t[2]}</h1>`+(sec==='set'?mgrSet():sec==='analytics'?mgrStats():sec==='activity'?mgrActView():(pick(sec).trim()||'<p class="empty">Nothing here right now.</p>'))}
+ return `<button class="back" data-a="msec" data-id="">‹ Control panel</button><h1 style="margin:6px 0 8px">${t[1]} ${t[2]}</h1><button class="mhome" data-a="msec" data-id="">▦ Control panel</button>`+(sec==='set'?mgrSet():sec==='analytics'?mgrStats():sec==='activity'?mgrActView():(pick(sec).trim()||'<p class="empty">Nothing here right now.</p>'))}
 function reviewFull(){
  const pend=S.posts.filter(p=>p.status==='pending');
  const clubs=S.clubs;
@@ -1683,6 +1687,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cmIn'
 document.addEventListener('input',e=>{if(e.target.id==='mbq'){view.mbq=e.target.value;const pos=e.target.selectionStart;render();const i=document.getElementById('mbq');if(i){i.focus();i.setSelectionRange(pos,pos)}}});
 render();
 </script>
-<script>let HDK='';addEventListener('scroll',()=>{const b=document.body;if(!b.classList.contains('scrolled')&&scrollY>30&&!(view.tab==='clubs'&&view.club&&!view.event)){const h=(document.querySelector('header')||{}).offsetHeight||0;b.classList.add('scrolled');scrollBy(0,-h)}},{passive:true});
+<script>let HDK='';addEventListener('scroll',()=>{const b=document.body;if(!b.classList.contains('scrolled')&&!b.classList.contains('mgr')&&scrollY>30&&!(view.tab==='clubs'&&view.club&&!view.event)){const h=(document.querySelector('header')||{}).offsetHeight||0;b.classList.add('scrolled');scrollBy(0,-h)}},{passive:true});
 setInterval(()=>{const k=[view.tab,view.club||'',view.event||''].join('|');if(k!==HDK){HDK=k;document.body.classList.remove('scrolled')}},150);</script><script>document.fonts&&document.fonts.ready.then(()=>{try{fitCards()}catch(e){}});</script></body>
 </html>
