@@ -545,6 +545,14 @@ body.gslide main{transform:translateY(calc(-1 * var(--hh,0px)));transition:trans
 
 .minfo.gear{width:24px!important;height:24px!important}
 .oncard{position:absolute;top:10px;right:10px;z-index:3;display:flex;gap:8px}.oncard button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:600 17px/1 system-ui;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+
+#login{position:fixed;inset:0;z-index:9999;background:radial-gradient(120% 80% at 50% 0%,#1d1f26,#0a0a0b 70%);overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px}
+body.loggedout{overflow:hidden}body.loggedout nav,body.loggedout header{visibility:hidden}
+.lgin{width:100%;max-width:420px;color:#fff}.lgbrand{font:800 30px/1 system-ui;letter-spacing:.02em;text-align:center}.lgbrand .gd{background:repeating-linear-gradient(#fff 0 4px,#9aa0aa 4px 6px);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lgtag{text-align:center;color:#9aa0aa;font-size:14px;margin:8px 0 28px}.lgin h2{font-size:22px;margin:0 0 12px}
+.lgrole{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;margin-bottom:10px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff;cursor:pointer}
+.lgrole b{display:block;font-size:16px}.lgrole i{display:block;font-style:normal;font-size:12.5px;color:#9aa0aa;margin-top:2px}.lgi{font-size:24px;width:32px;text-align:center}
+.lgnote{font-size:12px;color:#7d828c;text-align:center;margin-top:14px}
 </style>
 </head>
 <body>
@@ -980,7 +988,13 @@ const isLight=t=>['anime','vintage','overland'].includes(t||'classic');
 const okBg=c=>c&&c.bg&&(isLight(c.theme)?BG_L:BG_D).includes(c.bg)?c.bg:'';
 const ICO={send:'<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>',ig:'<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/>',tt:'<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.2 4.4 5 4.6"/>',feed:'<path d="M4 6h16M4 12h16M4 18h10"/>',events:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',gallery:'<rect x="6.5" y="3" width="11" height="18" rx="2.5"/><path d="M3 6.5v11M21 6.5v11"/>',clubs:'<path d="M12 3l7.5 3v5.6c0 4.6-3.2 7.9-7.5 9.4-4.3-1.5-7.5-4.8-7.5-9.4V6z"/>',garage:'<path d="M3 10.5L12 4l9 6.5V20H3z"/><path d="M7 20v-6h10v6M7 17h10"/>',review:'<path d="M12 3l7.5 3v5.6c0 4.6-3.2 7.9-7.5 9.4-4.3-1.5-7.5-4.8-7.5-9.4V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',bell:'<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 20.5a2 2 0 004 0"/>',heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0112 7.4 4.3 4.3 0 0119.5 10c0 5.4-7.5 10-7.5 10z"/>',chat:'<path d="M4.5 5.5h15v10h-9l-4.5 3.5v-3.5h-1.5z"/>',cam:'<path d="M4 8h3.5l1.5-2.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13.2" r="3.3"/>',sound:'<path d="M4.5 9.5h3.5l4.5-4v13l-4.5-4H4.5z"/><path d="M16 9a4.5 4.5 0 010 6M18.5 6.5a8 8 0 010 11"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
 const IC=(n,f)=>`<svg class="ic" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[n]}</svg>`;
+
+function loginUI(){let d=document.getElementById('login');if(S.signedIn){if(d)d.remove();document.body.classList.remove('loggedout');return}
+ if(!d){d=document.createElement('div');d.id='login';document.body.appendChild(d)}document.body.classList.add('loggedout');
+ const R=[['member','🚗','Member','See your clubs, events, the Gallery and your garage'],['host','👑','Club president','Run Palm Beach Lifted: members, perks, events and money'],['manager','🛠️','App manager','Approve clubs, posts and photos for the whole app']];
+ d.innerHTML=`<div class="lgin"><div class="lgbrand"><span class="gd">GARAGE</span> GROUP</div><div class="lgtag">Bring your crew. Build your club.</div><h2>Sign in</h2>${R.map(r=>`<button class="lgrole" data-a="signIn" data-id="${r[0]}"><span class="lgi">${r[1]}</span><span class="grow"><b>${r[2]}</b><i>${r[3]}</i></span><span>›</span></button>`).join('')}<p class="lgnote">Test sign-in: pick who you want to be. Real accounts with email and password come when the app goes live.</p></div>`}
 function render(){
+ loginUI();
  checkRem();
  if(view.tab!=='garage')view.cview=null;
  if((view.tab!=='gallery'||view.event||view.club)&&!view.cview)document.body.classList.remove('immersive');
@@ -1266,7 +1280,7 @@ function vCard(v){
 </div>`}
 function garageView(){const m=S.me,my=S.clubs.filter(c=>c.joined||c.mine),cards=S.gallery.filter(g=>g.author==='You');
  const cid=(mainClub()||my[0]||{}).id,mineCards=m.vehicles.map(v=>({id:'v_'+v.id,v,kind:guessKind(v),clubId:cid,ig:handle(m.ig),tt:handle(m.tt),status:'mine',premium:S.premium,author:'You'}));
- if(view.gset)return `<button class="back" data-a="gset">‹ My garage</button><h1>Settings</h1><div class="card"><div class="lbl" style="margin-top:0">Username</div><input data-me="user" value="${esc(m.user||'')}" placeholder="pick anything" autocapitalize="off" maxlength="24"><div class="meta" style="margin-top:6px">Anything you want. It's how you show up in chats and on your cards.</div></div>${premiumBox()}<div class="card"> <div class="row" style="align-items:center;margin-top:0"><div class="lbl grow" style="margin:0">Home town</div>${IB('home')}</div>${IT('home','Clubs, Public, Events and sponsors show what\'s near you first. Change it any time you want to look around somewhere else.')}<select id="homeLoc" style="margin-top:6px">${Object.keys(LOCS).map(k=>`<option ${k===HOME()?'selected':''}>${k}</option>`).join('')}</select>
+ if(view.gset)return `<button class="back" data-a="gset">‹ My garage</button><h1>Settings</h1><div class="card"><div class="lbl" style="margin-top:0">Username</div><input data-me="user" value="${esc(m.user||'')}" placeholder="pick anything" autocapitalize="off" maxlength="24"><div class="meta" style="margin-top:6px">Anything you want. It's how you show up in chats and on your cards.</div></div>${premiumBox()}<button class="btn ghost wide" data-a="signOut" style="margin:4px 0 12px">Sign out</button><div class="card"> <div class="row" style="align-items:center;margin-top:0"><div class="lbl grow" style="margin:0">Home town</div>${IB('home')}</div>${IT('home','Clubs, Public, Events and sponsors show what\'s near you first. Change it any time you want to look around somewhere else.')}<select id="homeLoc" style="margin-top:6px">${Object.keys(LOCS).map(k=>`<option ${k===HOME()?'selected':''}>${k}</option>`).join('')}</select>
  <div class="lbl">Range</div><div class="seg">${[[25,'25 mi'],[50,'50 mi'],[100,'100 mi'],[0,'Anywhere']].map(r=>`<button data-a="areaR" data-id="${r[0]}" class="${RAD()===r[0]?'on':''}">${r[1]}</button>`).join('')}</div>
  <div class="lbl">Instagram (optional)</div><input data-me="ig" value="${esc(m.ig)}" placeholder="@yourhandle" autocapitalize="off">
  <div class="lbl">TikTok (optional)</div><input data-me="tt" value="${esc(m.tt)}" placeholder="@yourhandle" autocapitalize="off">
@@ -1484,7 +1498,7 @@ const A={
  bkInfo(el){view.bkinfo=view.bkinfo===el.dataset.id?null:el.dataset.id;render()},
  tab(el){if($('#modal').classList.contains('show'))closeModal();view.gsub='';if(el.dataset.id==='garage'&&view.tab!=='garage')view.gdoor=1;view.tab=el.dataset.id;view.gset=false;view.club=null;view.event=null;view.signup=null;render();scrollTo(0,0)},
  demoT(){view.demoOpen=!view.demoOpen;render()},
- role(el){view.demoOpen=false;S.role=el.dataset.id;save();render();toast({member:'Viewing as a regular member',host:'Viewing as president of Palm Beach Lifted and any club you start',manager:'Viewing as app manager. Check the Review tab for posts, photos and clubs.'}[S.role])},
+ signIn(el){S.role=el.dataset.id;S.signedIn=true;save();view.tab='garage';view.gsub='';render();scrollTo(0,0);toast('Signed in as '+{member:'a member',host:'a club president',manager:'the app manager'}[S.role])},signOut(){S.signedIn=false;view.gset=false;save();render()},role(el){view.demoOpen=false;S.role=el.dataset.id;save();render();toast({member:'Viewing as a regular member',host:'Viewing as president of Palm Beach Lifted and any club you start',manager:'Viewing as app manager. Check the Review tab for posts, photos and clubs.'}[S.role])},
  bell(){S.unread=0;save();render();modal(`<h2>Notifications</h2>${S.notifs.map(n=>`<div class="pinrow"><div class="grow">${esc(n.text)}<div class="meta">${ago(n.time)}</div></div></div>`).join('')||'<p class="empty">Nothing yet.</p>'}<button class="btn wide ghost" data-a="close">Close</button>`)},
  openClub(el){view.clubBack=null;view.tab='clubs';view.club=el.dataset.id;view.clubTab='news';view.event=null;render();scrollTo(0,0)},
  back(){if(view.event)view.event=null;else{view.club=null;if(view.clubBack){view.tab=view.clubBack;view.clubBack=null}}render();scrollTo(0,0)},
@@ -1634,6 +1648,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
 document.addEventListener('change',e=>{if(e.target.id==='brColor'){const c=C(e.target.dataset.c);if(c){c.color=e.target.value;save();render()}}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cmIn'){const b=document.querySelector('[data-a="addComment"]');if(b)A.addComment(b)}
  if(e.key==='Enter'&&e.target.id==='chatIn'){const b=document.querySelector('[data-a="chatSend"]');if(b)A.chatSend(b)}});
+(()=>{try{const q=(new URLSearchParams(location.search).get('as')||'').toLowerCase(),m={member:'member',president:'host',host:'host',manager:'manager',admin:'manager'}[q];if(m){S.role=m;S.signedIn=true;view.tab='garage';save()}}catch(e){}})();
 render();
 </script>
 <script>let HDK='';addEventListener('scroll',()=>{const b=document.body;if(!b.classList.contains('scrolled')&&scrollY>30&&!(view.tab==='clubs'&&view.club&&!view.event)){const h=(document.querySelector('header')||{}).offsetHeight||0;b.classList.add('scrolled');scrollBy(0,-h)}},{passive:true});
