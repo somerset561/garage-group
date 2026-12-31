@@ -569,6 +569,8 @@ body.mgr nav{display:none!important}body.mgr main{padding-bottom:30px}
 body.mgr.scrolled header{position:static!important;transform:none!important;opacity:1!important}
 .mhome{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;padding:12px 20px;border-radius:999px;border:1px solid rgba(255,176,32,.6);background:rgba(20,20,24,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#ffb020;font:700 15px system-ui;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 body.mgr main{padding-bottom:90px!important}
+
+.hcard{padding:4px 14px}.hq{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.07);color:var(--tx);font:600 15px/1.35 system-ui,-apple-system,sans-serif;padding:13px 0;cursor:pointer}.hq span:last-child{color:var(--mut);font-size:18px}.ha{font-size:14px;line-height:1.5;color:var(--mut);padding:2px 0 14px;border-bottom:1px solid rgba(255,255,255,.07)}
 </style>
 </head>
 <body>
@@ -1287,7 +1289,7 @@ function eventView(ev){
  ${host?`<div class="card"><h3>President tools</h3><div class="row wrap"><button class="btn" data-a="editEvent" data-id="${ev.id}">Edit</button><button class="btn ghost" data-a="boost" data-id="${ev.id}" ${ev.featured?'disabled':''}>${ev.featured?'⭐ Boosted':'⭐ Boost to top (paid)'}</button><button class="btn ghost danger" data-a="delEvent" data-id="${ev.id}">Delete</button></div><div class="meta" style="margin-top:8px">Public feed: ${{approved:'Approved',pending:'Waiting for review',rejected:'Not approved',none:'Club only'}[ev.pub]}</div></div>`:''}`}
 
 function perksView(){const my=S.clubs.filter(c=>(c.joined||c.mine)&&c.status==='active');
- return `<h1>Unlock perks</h1><p class="sub">Exclusive deals from local sponsors backing your club. Tap a card to see the deal, then show your member card at the counter.</p>
+ return `<h1>Unlock perks</h1><p class="sub">Exclusive deals from local sponsors backing your club. Tap a card to see the deal, then show your member card at the counter. <a href="#" data-a="helpOpen" data-id="5_2" style="color:var(--acc,#ff6a1a);white-space:nowrap">How sponsors work ›</a></p>
  <button class="btn wide" data-a="memberCard">🎟️ Show my member card</button>
  ${my.map(c=>{const e=myEarn(c);return `<h2>${LG(c)} ${esc(c.name)}</h2>${c.sponsors.length?`<div class="dgrid">${c.sponsors.map(s=>dCard(s,c.color,c.id)).join('')}</div>`:lockedCards(3)}<button class="btn wide ghost" data-a="openClubPerks" data-id="${c.id}">${e.names.length?'💸 '+money$(e.total)+' earned · invite more sponsors':'🤝 Know a business? Invite a sponsor'}</button>`}).join('')||'<p class="empty">Join a club to unlock its perks.</p>'}
  ${howItWorks()}`}
@@ -1295,9 +1297,45 @@ function vCard(v){
  const ps=vPhotos(v);return `<div class="card">${ps.length?`<img class="vimg" src="${ps[0]}" alt="">`:''}${ps.length>1?`<div class="meta" style="margin:-4px 0 6px">📷 ${ps.length} photos</div>`:''}<div class="row" style="margin-top:0"><div class="grow"><h3>${esc(v.year)} ${esc(v.make)} ${esc(v.model)}</h3>${v.hp?`<span class="hp">${esc(v.hp)} HP</span>`:''}</div><button class="btn sm ghost" data-a="shareCard" data-id="${v.id}">🃏 Share</button><button class="btn sm ghost" data-a="editVehicle" data-id="${v.id}">Edit</button></div>
  ${v.mods?`<div class="lbl">Modifications</div><p>${esc(v.mods)}</p>`:''}
 </div>`}
-function garageView(){const m=S.me,my=S.clubs.filter(c=>c.joined||c.mine),cards=S.gallery.filter(g=>g.author==='You');
+
+const HELP=[
+ ['🚀','Getting started',[
+  ['What is Garage Group?','A home for your car, truck or bike club. Your club chat, meets and calendar in one place, plus every car show and open meet near you.'],
+  ['Do I need to be in a club?','No. Anyone can browse open meets and car shows in the Events tab, swipe the Gallery and build their garage. Join a club whenever you find one you like.'],
+  ['How do I set my area?','Open My garage, tap the ⚙︎ gear, then set your home town and how far you want to see meets (25, 50, 100 miles or anywhere).']]],
+ ['🏁','Clubs',[
+  ['How do I join a club?','Go to My garage, tap Clubs, then 🔍 Find or start a club. Open a club and tap Request to join. Some clubs ask a quick question first. The president approves you.'],
+  ['How do I start a club?','My garage → Clubs → Find or start a club → Start a club. Give it a name, logo and colors. Garage Group reviews new clubs before they go live.'],
+  ['What does the ✓ badge mean?','Verified clubs earned it through real activity: members, meets and a good record. It can’t be bought. Only verified clubs can post to Public.'],
+  ['What can a president do?','Approve members, pin club news (up to 3), run meets, pick up to 3 Vice Presidents, set the club’s look and manage sponsors.']]],
+ ['💬','Messages',[
+  ['Where are my chats?','The Messages tab. “My clubs” has your club chats and direct messages. Message requests from people outside your clubs wait at the top for you to Accept, Ignore or Block.'],
+  ['What is Public?','A text-only board for verified clubs to share news with everyone nearby. Posts are checked first and stay up for two days. Swipe a post away to clear it.'],
+  ['How do I block someone?','Open the message request or their profile and tap Block. They can’t message you again.']]],
+ ['📅','Meets & events',[
+  ['What’s the difference between My clubs and Public?','My clubs shows members-only meets from your clubs. Public shows open meets and car shows anyone can go to.'],
+  ['How do I keep track of meets?','Tap ＋ Add to my calendar on any meet. 📅 My calendar shows them all with a countdown, and you get a reminder before it starts.'],
+  ['Can I get directions?','Yes. Open a meet and tap the map or the address to open directions.']]],
+ ['🃏','Gallery & your garage',[
+  ['How do I add my ride?','My garage → tap ＋ on your card (or Add a vehicle). Add photos, year, make, model, specs and a 5-second engine sound.'],
+  ['How do cards work in the Gallery?','Swipe sideways through cards. Tap a card to flip it and see the specs. Tap ❤️ to save it to your collection, or 💬 to comment.'],
+  ['Who sees my cards?','Cards you share go to the Gallery after a quick check. You can delete your own comments, and comments on your own cards.']]],
+ ['🤝','Sponsors & perks',[
+  ['What are Perks?','Deals from local businesses that back your club, like a discount at a detailer or tire shop. Tap a perk and show your member card at the counter.'],
+  ['How does a business become a sponsor?','Send them a sponsor sheet or your sponsor link from the Perks page. They pick the clubs they want to back and pay through the app.'],
+  ['Where does sponsor money go?','Most of it goes to the club for meets and events. If a member brought the sponsor in, that member gets 10% every month the sponsor stays. If no member did, the club keeps that 10%.'],
+  ['Does Garage Group check clubs for sponsors?','No. Sponsors are responsible for checking out the clubs they sponsor before they pay. They agree to that when they sign up.']]],
+ ['⭐','Premium & account',[
+  ['What is Premium?','Premium can’t be bought, it’s earned. It unlocks unlimited vehicles and extra photos. See My garage → ⚙︎ for how to earn it.'],
+  ['How do I change my username?','My garage → ⚙︎ gear → Username.'],
+  ['How do I sign out?','My garage → ⚙︎ gear → Sign out.']]]
+];
+function helpView(){const q=(view.hq||'').toLowerCase(),open=view.hopen||'';let html='';
+ HELP.forEach(([ic,t,qs],si)=>{const m=qs.filter(([a,b])=>!q||(a+' '+b).toLowerCase().includes(q));if(!m.length)return;html+=`<h2>${ic} ${esc(t)}</h2><div class="card hcard">${m.map(([a,b],i)=>{const id=si+'_'+qs.indexOf(qs.find(x=>x[0]===a));const on=q||open===id;return `<button class="hq" data-a="hTog" data-id="${id}"><span class="grow">${esc(a)}</span><span>${on?'−':'+'}</span></button>${on?`<div class="ha">${esc(b)}</div>`:''}`}).join('')}</div>`});
+ return `<button class="back" data-a="helpClose">‹ Back</button><h1 style="margin:6px 0 4px">❓ Help &amp; FAQ</h1><p class="sub" style="margin-top:0">How everything works. Tap a question to see the answer.</p><input id="hq" placeholder="🔍 Search help" value="${esc(view.hq||'')}" style="margin-bottom:6px">${html||'<p class="empty">No answers match. Try another word.</p>'}`}
+function garageView(){if(view.help)return helpView();const m=S.me,my=S.clubs.filter(c=>c.joined||c.mine),cards=S.gallery.filter(g=>g.author==='You');
  const cid=(mainClub()||my[0]||{}).id,mineCards=m.vehicles.map(v=>({id:'v_'+v.id,v,kind:guessKind(v),clubId:cid,ig:handle(m.ig),tt:handle(m.tt),status:'mine',premium:S.premium,author:'You'}));
- if(view.gset)return `<button class="back" data-a="gset">‹ My garage</button><h1>Settings</h1><div class="card"><div class="lbl" style="margin-top:0">Username</div><input data-me="user" value="${esc(m.user||'')}" placeholder="pick anything" autocapitalize="off" maxlength="24"><div class="meta" style="margin-top:6px">Anything you want. It's how you show up in chats and on your cards.</div></div>${premiumBox()}<button class="btn ghost wide" data-a="signOut" style="margin:4px 0 12px">Sign out</button><div class="card"> <div class="row" style="align-items:center;margin-top:0"><div class="lbl grow" style="margin:0">Home town</div>${IB('home')}</div>${IT('home','Clubs, Public, Events and sponsors show what\'s near you first. Change it any time you want to look around somewhere else.')}<select id="homeLoc" style="margin-top:6px">${Object.keys(LOCS).map(k=>`<option ${k===HOME()?'selected':''}>${k}</option>`).join('')}</select>
+ if(view.gset)return `<button class="back" data-a="gset">‹ My garage</button><h1>Settings</h1><div class="card"><div class="lbl" style="margin-top:0">Username</div><input data-me="user" value="${esc(m.user||'')}" placeholder="pick anything" autocapitalize="off" maxlength="24"><div class="meta" style="margin-top:6px">Anything you want. It's how you show up in chats and on your cards.</div></div>${premiumBox()}<button class="btn ghost wide" data-a="helpOpen" style="margin:4px 0 8px">❓ Help &amp; FAQ</button><button class="btn ghost wide" data-a="signOut" style="margin:4px 0 12px">Sign out</button><div class="card"> <div class="row" style="align-items:center;margin-top:0"><div class="lbl grow" style="margin:0">Home town</div>${IB('home')}</div>${IT('home','Clubs, Public, Events and sponsors show what\'s near you first. Change it any time you want to look around somewhere else.')}<select id="homeLoc" style="margin-top:6px">${Object.keys(LOCS).map(k=>`<option ${k===HOME()?'selected':''}>${k}</option>`).join('')}</select>
  <div class="lbl">Range</div><div class="seg">${[[25,'25 mi'],[50,'50 mi'],[100,'100 mi'],[0,'Anywhere']].map(r=>`<button data-a="areaR" data-id="${r[0]}" class="${RAD()===r[0]?'on':''}">${r[1]}</button>`).join('')}</div>
  <div class="lbl">Instagram (optional)</div><input data-me="ig" value="${esc(m.ig)}" placeholder="@yourhandle" autocapitalize="off">
  <div class="lbl">TikTok (optional)</div><input data-me="tt" value="${esc(m.tt)}" placeholder="@yourhandle" autocapitalize="off">
@@ -1484,7 +1522,7 @@ const A={
  dm(el){if($('#modal').classList.contains('show'))closeModal();const u=handle(el.dataset.u);if(!u||u===UN())return;S.dms=S.dms||[];let d=S.dms.find(x=>x.with===u);if(!d){d={id:uid(),with:u,msgs:[],read:true};S.dms.unshift(d)}save();const from=['gallery','garage'].includes(view.tab)&&!view.club&&!view.event?{tab:view.tab,cview:view.cview}:view.tab==='clubs'&&view.club?{tab:'clubs',club:view.club,clubTab:view.clubTab}:null;view={...view,tab:'feed',event:null,club:null,ftab:'club',chat:'d:'+d.id,dmFrom:from};render();scrollTo(0,0);setTimeout(()=>{const i=$('#chatIn');if(i)i.focus()},50)},
  dmSend(el){const d=(S.dms||[]).find(x=>x.id===el.dataset.id),i=$('#chatIn'),t=i.value.trim();if(!d||!t)return;i.value='';d.msgs.push({from:'You',text:t,time:now()});save();render();const b=$('#chatBox');if(b)b.scrollTop=b.scrollHeight;
   if(d.msgs.filter(m=>m.from!=='You').length===0)setTimeout(()=>{d.msgs.push({from:d.with,text:'Hey! Thanks for reaching out 🤙',time:now()});d.read=view.chat==='d:'+d.id;save();render();const b2=$('#chatBox');if(b2)b2.scrollTop=b2.scrollHeight},1500)},
- minfo(){view.minfo=!view.minfo;render()},info(el){view.info=view.info===el.dataset.id?'':el.dataset.id;render()},photos(el){view.photos=el.dataset.id;render()},fanPick(el){view.front={...(view.front||{}),[el.dataset.id]:+el.dataset.i};view.photos=null;render()},photosClose(){view.photos=null;render()},gExit(){document.body.classList.remove('immersive')},cvClose(){view.cview=null;document.body.classList.remove('immersive');render()},mbTog(){view.mbOpen=!view.mbOpen;render()},msec(el){view.msec=el.dataset.id||'';view.mlim=10;view.mbOpen=true;view.mbq='';view.mcq='';view.mcf='all';render();scrollTo(0,0)},mmore(){view.mlim=(view.mlim||10)+10;render()},mcf(el){view.mcf=el.dataset.id;view.mlim=10;render()},gsub(el){view.gsub=el.dataset.id||'';render();scrollTo(0,0)},gset(){view.gset=!view.gset;render();scrollTo(0,0)},areaHome(){S.me.near=HOME();save();render()},areaOpen(){view.areaOpen=true;render()},areaClose(){view.areaOpen=false;render()},areaR(el){S.me.radius=+el.dataset.id;save();render()},
+ minfo(){view.minfo=!view.minfo;render()},info(el){view.info=view.info===el.dataset.id?'':el.dataset.id;render()},photos(el){view.photos=el.dataset.id;render()},fanPick(el){view.front={...(view.front||{}),[el.dataset.id]:+el.dataset.i};view.photos=null;render()},photosClose(){view.photos=null;render()},gExit(){document.body.classList.remove('immersive')},cvClose(){view.cview=null;document.body.classList.remove('immersive');render()},mbTog(){view.mbOpen=!view.mbOpen;render()},msec(el){view.msec=el.dataset.id||'';view.mlim=10;view.mbOpen=true;view.mbq='';view.mcq='';view.mcf='all';render();scrollTo(0,0)},mmore(){view.mlim=(view.mlim||10)+10;render()},mcf(el){view.mcf=el.dataset.id;view.mlim=10;render()},helpOpen(el){view.help=true;view.hq='';view.hopen=el&&el.dataset&&el.dataset.id||'';view.tab='garage';render();scrollTo(0,0)},helpClose(){view.help=false;render();scrollTo(0,0)},hTog(el){view.hopen=view.hopen===el.dataset.id?'':el.dataset.id;render()},gsub(el){view.gsub=el.dataset.id||'';render();scrollTo(0,0)},gset(){view.gset=!view.gset;render();scrollTo(0,0)},areaHome(){S.me.near=HOME();save();render()},areaOpen(){view.areaOpen=true;render()},areaClose(){view.areaOpen=false;render()},areaR(el){S.me.radius=+el.dataset.id;save();render()},
  unhideAll(){S.hiddenP=[];save();render()},
  dmAccept(el){const d=(S.dms||[]).find(x=>x.id===el.dataset.id);if(!d)return;d.req=false;d.read=true;save();view.chat='d:'+d.id;render();toast('Accepted. You can reply now.')},
  dmIgnore(el){S.dms=(S.dms||[]).filter(x=>x.id!==el.dataset.id);view.chat=S.dms.some(x=>x.req)?'req':'';save();render()},
@@ -1688,6 +1726,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cmIn'
 (()=>{try{const q=(new URLSearchParams(location.search).get('as')||'').toLowerCase(),m={member:'member',president:'host',host:'host',manager:'manager',admin:'manager'}[q];if(m){S.role=m;S.signedIn=true;view.tab=m==='manager'?'review':'feed';save()}}catch(e){}})();
 document.addEventListener('input',e=>{if(e.target.id==='mcq'){view.mcq=e.target.value;view.mlim=10;const pos=e.target.selectionStart;render();const i=document.getElementById('mcq');if(i){i.focus();i.setSelectionRange(pos,pos)}}if(e.target.id==='mbq'){view.mlim=10;view.mbq=e.target.value;const pos=e.target.selectionStart;render();const i=document.getElementById('mbq');if(i){i.focus();i.setSelectionRange(pos,pos)}}});
 document.addEventListener('change',e=>{if(e.target.id==='sgAgree'&&view.signup)view.signup.agree=e.target.checked});
+document.addEventListener('input',e=>{if(e.target.id==='hq'){view.hq=e.target.value;const pos=e.target.selectionStart;render();const i=document.getElementById('hq');if(i){i.focus();i.setSelectionRange(pos,pos)}}});
 render();
 </script>
 <script>let HDK='';addEventListener('scroll',()=>{const b=document.body;if(!b.classList.contains('scrolled')&&!b.classList.contains('mgr')&&scrollY>30&&!(view.tab==='clubs'&&view.club&&!view.event)){const h=(document.querySelector('header')||{}).offsetHeight||0;b.classList.add('scrolled');scrollBy(0,-h)}},{passive:true});
