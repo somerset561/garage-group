@@ -571,6 +571,10 @@ body.mgr.scrolled header{position:static!important;transform:none!important;opac
 body.mgr main{padding-bottom:90px!important}
 
 .hcard{padding:4px 14px}.hq{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.07);color:var(--tx);font:600 15px/1.35 system-ui,-apple-system,sans-serif;padding:13px 0;cursor:pointer}.hq span:last-child{color:var(--mut);font-size:18px}.ha{font-size:14px;line-height:1.5;color:var(--mut);padding:2px 0 14px;border-bottom:1px solid rgba(255,255,255,.07)}
+
+.minfo{flex:none!important;min-width:24px}.cdown{white-space:nowrap}.irow{gap:8px}
+
+.irow.compact .cl{display:none}
 </style>
 </head>
 <body>
@@ -1011,7 +1015,8 @@ function loginUI(){let d=document.getElementById('login');if(S.signedIn){if(d)d.
  if(!d){d=document.createElement('div');d.id='login';document.body.appendChild(d)}document.body.classList.add('loggedout');
  const R=[['member','🚗','Member','See your clubs, events, the Gallery and your garage'],['host','👑','Club president','Run Palm Beach Lifted: members, perks, events and money'],['manager','🛠️','App manager','Approve clubs, posts and photos for the whole app']];
  d.innerHTML=`<div class="lgin"><div class="lgbrand"><span class="gd">GARAGE</span> GROUP</div><div class="lgtag">Bring your crew. Build your club.</div><h2>Sign in</h2>${R.map(r=>`<button class="lgrole" data-a="signIn" data-id="${r[0]}"><span class="lgi">${r[1]}</span><span class="grow"><b>${r[2]}</b><i>${r[3]}</i></span><span>›</span></button>`).join('')}<p class="lgnote">Test sign-in: pick who you want to be. Real accounts with email and password come when the app goes live.</p></div>`}
-function render(){
+function fitRows(){document.querySelectorAll('main .irow').forEach(r=>{r.classList.remove('compact');if(r.scrollWidth>r.clientWidth+1)r.classList.add('compact')})}
+function render(){setTimeout(fitRows,0);
  loginUI();
  checkRem();
  if(view.tab!=='garage')view.cview=null;
@@ -1270,7 +1275,7 @@ function eventsView(){
  const evMode=view.evMode||'all',ef=view.evFeed||'club',mine=S.events.filter(e=>e.date>=today&&(S.myEvents||[]).includes(e.id)).sort((a,b)=>a.date.localeCompare(b.date));
  const evs=S.events.filter(e=>e.date>=today&&(ef==='club'?(e.pub!=='approved'&&e.clubs.some(isMem)):(e.pub==='approved'&&inArea(evLL(e))))).sort((a,b)=>ef==='club'?a.date.localeCompare(b.date):((b.featured&&b.pub==='approved')-(a.featured&&a.pub==='approved')||a.date.localeCompare(b.date)));
  const cal=evMode==='mine';
- const head=`<div class="irow">${cal?`<button class="back" data-a="evMode" data-id="all" style="margin:0">‹ Meets</button>`:`<button class="mtog ${ef==='public'?'pub':''}" data-a="evFeed" data-id="${ef==='public'?'club':'public'}" aria-label="Switch to ${ef==='public'?'My clubs':'Public'}"><i class="knob"></i><span class="l">My clubs</span><span class="r">Public</span></button>`}<span class="grow"></span>${cal?'':`<button class="btn sm ghost" data-a="evMode" data-id="mine">📅 My calendar${mine.length?' ('+mine.length+')':''}</button>`}${IB('events')}</div>${IT('events',cal?'Meets you added. Tap a marked day or a meet to see the details. Tap ✓ On my calendar to take one off.':ef==='club'?'Members-only meets from the clubs you are in. Only club members see these. Tap ＋ Add to my calendar on any meet you want to go to.':'Open meets near you that anyone can go to. Tap ＋ Add to my calendar on any meet you want to go to. Nobody else sees your calendar.')}`;
+ const head=`<div class="irow">${cal?`<button class="back" data-a="evMode" data-id="all" style="margin:0">‹ Meets</button>`:`<button class="mtog ${ef==='public'?'pub':''}" data-a="evFeed" data-id="${ef==='public'?'club':'public'}" aria-label="Switch to ${ef==='public'?'My clubs':'Public'}"><i class="knob"></i><span class="l">My clubs</span><span class="r">Public</span></button>`}<span class="grow"></span>${cal?'':`<button class="btn sm ghost" data-a="evMode" data-id="mine" style="white-space:nowrap;flex:none">📅<span class="cl"> Calendar</span>${mine.length?' ('+mine.length+')':''}</button>`}${IB('events')}</div>${IT('events',cal?'Meets you added. Tap a marked day or a meet to see the details. Tap ✓ On my calendar to take one off.':ef==='club'?'Members-only meets from the clubs you are in. Only club members see these. Tap ＋ Add to my calendar on any meet you want to go to.':'Open meets near you that anyone can go to. Tap ＋ Add to my calendar on any meet you want to go to. Nobody else sees your calendar.')}`;
  if(cal)return head+calGrid(mine)+(mine.map(evCard).join('')||'<p class="empty">Nothing on your calendar yet. Tap ＋ Add to my calendar on a meet.</p>');
  return `${head}${ef==='public'?areaSheet():''}${evs.map(evCard).join('')||(ef==='club'?'<p class="empty">No upcoming meets from your clubs yet.</p>':'<p class="empty">No open meets in this area yet. Change your range in Settings.</p>')}`}
 function eventView(ev){
